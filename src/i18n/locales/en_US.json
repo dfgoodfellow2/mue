@@ -43,6 +43,8 @@
     },
     "weather": {
       "not_found": "Not Found",
+      "high": "High",
+      "low": "Low",
       "meters": "{amount} meters",
       "extra_information": "Extra information",
       "feels_like": "Feels like {amount}"

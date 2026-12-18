@@ -81,8 +81,12 @@ const WeatherWidget = memo(() => {
           </div>
           {weatherType >= 2 && (
             <span className="minmax">
-              <span className="subtitle">{`${formatNumber(weatherData.weather.temp_min)}${weatherData.temp_text}`}</span>
-              <span className="subtitle">{`${formatNumber(weatherData.weather.temp_max)}${weatherData.temp_text}`}</span>
+              <span className="subtitle">
+                {`${variables.getMessage('widgets.weather.high')} ${formatNumber(weatherData.weather.temp_max)}${weatherData.temp_text}`}
+              </span>
+              <span className="subtitle">
+                {`${variables.getMessage('widgets.weather.low')} ${formatNumber(weatherData.weather.temp_min)}${weatherData.temp_text}`}
+              </span>
             </span>
           )}
         </div>
