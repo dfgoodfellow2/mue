@@ -25,16 +25,6 @@ import { Textarea } from 'components/Form/Settings';
 import { saveFile } from 'utils/saveFile';
 import EventBus from 'utils/eventbus';
 
-// Optional Markdown renderer: install `react-markdown` to enable rich preview,
-// or leave uninstalled to safely fall back to plain text preview.
-let ReactMarkdown = null;
-try {
-  // eslint-disable-next-line global-require
-  ReactMarkdown = require('react-markdown').default;
-} catch {
-  ReactMarkdown = null;
-}
-
 const STORAGE_KEY = 'notesList';
 const LEGACY_KEY = 'notes';
 const PINNED_KEY = 'notesPinned';
@@ -43,7 +33,10 @@ const UNDO_WINDOW_MS = 30000;
 const sanitizeText = (text = '') => text.replace(/\\u201[cd]/g, '"');
 
 const createNote = (content = '', overrides = {}) => ({
-  id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  id:
+    typeof window.crypto?.randomUUID === 'function'
+      ? window.crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
   content: sanitizeText(content),
   updatedAt: Date.now(),
   pinned: false,
@@ -75,16 +68,6 @@ const sortNotes = (notes = []) =>
     if (aPinned !== bPinned) return aPinned ? -1 : 1;
     return (b.updatedAt || 0) - (a.updatedAt || 0);
   });
-
-const handleTogglePinNote = (noteId, e) => {
-  e?.stopPropagation();
-  const updated = latestNotesRef.current.map((note) =>
-    note.id === noteId
-      ? { ...note, pinned: !Boolean(note.pinned) } // keep updatedAt intact
-      : note
-  );
-  persistNotes(updated);
-};
 
 const getInitialNotes = () => {
   try {
@@ -123,7 +106,9 @@ const Notes = ({ notesRef, floatRef, position, xPosition, yPosition }) => {
   const [zoomFontSize, setZoomFontSize] = useState('1.2rem');
 
   const latestNotesRef = useRef(notesList);
-  latestNotesRef.current = notesList;
+  useEffect(() => {
+    latestNotesRef.current = notesList;
+  }, [notesList]);
 
   const hoverCloseTimerRef = useRef(null);
   const editorTextareaRef = useRef(null);
@@ -182,28 +167,6 @@ const Notes = ({ notesRef, floatRef, position, xPosition, yPosition }) => {
     return () => window.removeEventListener('storage', handleStorage);
   }, [isExpanded]);
 
-  // Keyboard shortcuts when expanded (Esc to close, Alt+N new note, Alt+E toggle markdown preview)
-  useEffect(() => {
-    if (!isExpanded) return;
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setIsExpanded(false);
-        setShowNotes(localStorage.getItem(PINNED_KEY) === 'true');
-      } else if (e.altKey && e.key.toLowerCase() === 'n') {
-        e.preventDefault();
-        handleAddNote();
-      } else if (e.altKey && e.key.toLowerCase() === 'e') {
-        e.preventDefault();
-        setIsPreview((prev) => !prev);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  });
-
   useEffect(() => {
     return () => {
       if (hoverCloseTimerRef.current) {
@@ -213,7 +176,7 @@ const Notes = ({ notesRef, floatRef, position, xPosition, yPosition }) => {
   }, []);
 
   const focusEditor = () => {
-    requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
       editorTextareaRef.current?.focus();
     });
   };
@@ -238,11 +201,32 @@ const Notes = ({ notesRef, floatRef, position, xPosition, yPosition }) => {
     focusEditor();
   };
 
+  // Keyboard shortcuts when expanded (Esc to close, Alt+N new note, Alt+E toggle markdown preview)
+  useEffect(() => {
+    if (!isExpanded) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setIsExpanded(false);
+        setShowNotes(localStorage.getItem(PINNED_KEY) === 'true');
+      } else if (e.altKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        handleAddNote();
+      } else if (e.altKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        setIsPreview((prev) => !prev);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  });
+
   const handleTogglePinNote = (noteId, e) => {
     e?.stopPropagation();
-    const now = Date.now();
     const updated = latestNotesRef.current.map((note) =>
-      note.id === noteId ? { ...note, pinned: !note.pinned, updatedAt: now } : note
+      note.id === noteId ? { ...note, pinned: !note.pinned } : note
     );
     persistNotes(updated);
   };
@@ -273,7 +257,7 @@ const Notes = ({ notesRef, floatRef, position, xPosition, yPosition }) => {
     toast(
       ({ closeToast }) => (
         <div className="notes-undo-toast" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span>Deleted "{getFirstLineTitle(snapshotDeletedNote.content)}"</span>
+          <span>Deleted &quot;{getFirstLineTitle(snapshotDeletedNote.content)}&quot;</span>
           <button
             type="button"
             className="notes-undo-btn"
