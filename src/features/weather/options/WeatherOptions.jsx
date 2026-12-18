@@ -1,43 +1,86 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
 import { MdAutoAwesome } from 'react-icons/md';
 import { Header, Row, Content, Action, PreferencesWrapper } from 'components/Layout/Settings';
 import { useLocalStorageState } from 'utils/useLocalStorageState';
 import { Radio, Dropdown, Checkbox } from 'components/Form/Settings';
 import variables from 'config/variables';
+import { formatReverseGeocodeEntry } from '../api/location';
 
 const useWeatherSettings = () => {
   const [location, setLocation] = useLocalStorageState('location', '');
   const [windSpeed, setWindSpeed] = useLocalStorageState('windspeed', 'true');
+  const [autoLocating, setAutoLocating] = useState(false);
 
   const showReminder = useCallback(() => {
     document.querySelector('.reminder-info').style.display = 'flex';
     localStorage.setItem('showReminder', true);
   }, []);
 
+  useEffect(() => {
+    if (location === variables.getMessage('modals.main.loading')) {
+      localStorage.removeItem('currentWeather');
+      localStorage.removeItem('weatherCoords');
+      setLocation('London');
+    }
+  }, [location, setLocation]);
+
   const changeLocation = (e) => {
     localStorage.removeItem('currentWeather');
+    localStorage.removeItem('weatherCoords');
     setLocation(e.target.value);
     showReminder();
   };
 
   const getAutoLocation = useCallback(() => {
-    setLocation(variables.getMessage('modals.main.loading'));
+    if (!navigator.geolocation) {
+      toast.error(variables.getMessage('toasts.error'));
+      return;
+    }
+
+    setAutoLocating(true);
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
-        const data = await (
-          await fetch(
+        try {
+          const response = await fetch(
             `${variables.constants.API_URL}/gps?latitude=${position.coords.latitude}&longitude=${position.coords.longitude}`,
-          )
-        ).json();
-        setLocation(data[0].name);
-        showReminder();
+          );
+          if (!response.ok) {
+            throw new Error(`GPS lookup failed: ${response.status}`);
+          }
+          const data = await response.json();
+          const entry = Array.isArray(data) ? data[0] : data;
+          const name = formatReverseGeocodeEntry(entry) || entry?.name;
+          if (!name) {
+            throw new Error('No location name returned');
+          }
+          localStorage.removeItem('currentWeather');
+          localStorage.setItem(
+            'weatherCoords',
+            JSON.stringify({
+              lat: position.coords.latitude,
+              lon: position.coords.longitude,
+            }),
+          );
+          setLocation(name);
+          showReminder();
+        } catch (err) {
+          console.error('[weather] auto location failed', err);
+          toast.error(variables.getMessage('toasts.error'));
+        } finally {
+          setAutoLocating(false);
+        }
       },
       (error) => {
-        console.error(error);
+        console.error('[weather] geolocation error', error);
+        setAutoLocating(false);
+        toast.error(variables.getMessage('toasts.error'));
       },
       {
-        enableHighAccuracy: true,
+        enableHighAccuracy: false,
+        timeout: 15000,
+        maximumAge: 300000,
       },
     );
   }, [setLocation, showReminder]);
@@ -48,11 +91,12 @@ const useWeatherSettings = () => {
     setWindSpeed,
     changeLocation,
     getAutoLocation,
+    autoLocating,
   };
 };
 
 const WeatherOptions = () => {
-  const { location, windSpeed, setWindSpeed, changeLocation, getAutoLocation } =
+  const { location, windSpeed, setWindSpeed, changeLocation, getAutoLocation, autoLocating } =
     useWeatherSettings();
   const weatherType = localStorage.getItem('weatherType');
   const WEATHER_SECTION = 'modals.main.settings.sections.weather';
@@ -95,7 +139,7 @@ const WeatherOptions = () => {
             <input
               type="text"
               className="text-field-input"
-              value={location}
+              value={autoLocating ? variables.getMessage('modals.main.loading') : location}
               onChange={changeLocation}
               placeholder="London"
             />

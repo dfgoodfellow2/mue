@@ -9,11 +9,17 @@ import WeatherSkeleton from './components/WeatherSkeleton';
 import EventBus from 'utils/eventbus';
 
 import { getWeather } from './api/getWeather.js';
+import { formatLocationDisplay } from './api/location';
 
 import './weather.scss';
 
 const WeatherWidget = memo(() => {
-  const [location, setLocation] = useState(localStorage.getItem('location') || 'London');
+  const storedLocation = localStorage.getItem('location');
+  const [location, setLocation] = useState(
+    !storedLocation || storedLocation === variables.getMessage('modals.main.loading')
+      ? 'London'
+      : storedLocation,
+  );
   const [done, setDone] = useState(false);
   const [weatherData, setWeatherData] = useState({});
 
@@ -60,7 +66,7 @@ const WeatherWidget = memo(() => {
   if (!weatherData.weather) {
     return (
       <div className="weather">
-        <span className="loc">{location}</span>
+        <span className="loc">{formatLocationDisplay(location)}</span>
       </div>
     );
   }
@@ -87,7 +93,7 @@ const WeatherWidget = memo(() => {
                 amount: `${formatNumber(weatherData.weather.feels_like)}${weatherData.temp_text}`,
               })}
             </span>
-            <span className="loc">{location}</span>
+            <span className="loc">{formatLocationDisplay(location)}</span>
           </div>
         )}
       </div>

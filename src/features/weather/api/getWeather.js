@@ -1,4 +1,5 @@
 import variables from 'config/variables';
+import { buildCityQuery } from './location';
 
 const convertTemperature = (temp, format) => {
   if (format === 'celsius') {
@@ -49,7 +50,32 @@ export const getWeather = async (location) => {
   }
 
   try {
-    const response = await fetch(variables.constants.API_URL + `/weather?city=${location}`);
+    let url;
+    let coords = null;
+    const storedCoords = localStorage.getItem('weatherCoords');
+    if (storedCoords) {
+      try {
+        coords = JSON.parse(storedCoords);
+      } catch (e) {
+        coords = null;
+      }
+    }
+
+    const hasCoords =
+      coords &&
+      typeof coords === 'object' &&
+      Number.isFinite(coords.lat) &&
+      Number.isFinite(coords.lon);
+
+    if (hasCoords) {
+      url = variables.constants.API_URL + `/weather?lat=${coords.lat}&lon=${coords.lon}`;
+    } else {
+      url =
+        variables.constants.API_URL +
+        `/weather?city=${encodeURIComponent(buildCityQuery(location))}`;
+    }
+
+    const response = await fetch(url);
 
     if (!response.ok) {
       console.error('Weather API response not ok:', response.status, response.statusText);
@@ -57,7 +83,6 @@ export const getWeather = async (location) => {
     }
 
     const data = await response.json();
-    console.log('Weather API response:', data);
 
     if (data.status === 404) {
       return {
