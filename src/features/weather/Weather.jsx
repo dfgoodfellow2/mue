@@ -9,6 +9,7 @@ import WeatherSkeleton from './components/WeatherSkeleton';
 import EventBus from 'utils/eventbus';
 
 import { getWeather } from './api/getWeather.js';
+import { formatLocationDisplay } from './api/location';
 
 import './weather.scss';
 
@@ -83,9 +84,9 @@ const WeatherWidget = memo(() => {
     return <WeatherSkeleton weatherType={weatherType} />;
   }
 
-  const locationDisplay = (
-    typeof location === 'object' ? location.displayName || location.name : location
-  ).split(',')[0];
+  const locationName =
+    typeof location === 'object' ? location.displayName || location.name : location;
+  const locationDisplay = formatLocationDisplay(locationName);
 
   if (!weatherData.weather) {
     return (

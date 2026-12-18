@@ -1,4 +1,5 @@
 import variables from 'config/variables';
+import { buildCityQuery } from './location';
 
 const convertTemperature = (temp, format) => {
   if (format === 'celsius') {
@@ -52,7 +53,7 @@ export const getWeather = async (location) => {
     } else {
       const cityName =
         typeof location === 'object' ? location.displayName || location.name : location;
-      url = `${variables.constants.API_URL}/weather?city=${encodeURIComponent(cityName)}`;
+      url = `${variables.constants.API_URL}/weather?city=${encodeURIComponent(buildCityQuery(cityName))}`;
     }
 
     const response = await fetch(url);
