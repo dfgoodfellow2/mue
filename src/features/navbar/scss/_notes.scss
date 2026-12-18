@@ -11,15 +11,15 @@
   }
 
   &:hover .notesContainer {
-    visibility: visible !important;
+    visibility: visible;
   }
 
   &:active .notesContainer {
-    visibility: visible !important;
+    visibility: visible;
   }
 
-  &:focus .notesContainer {
-    visibility: visible !important;
+  &:focus-within .notesContainer {
+    visibility: visible;
   }
 }
 
@@ -31,10 +31,7 @@
   border-radius: 12px;
   position: absolute;
   font-size: 1rem !important;
-
-  /* top: 100%;
-  left: 50%;
-  margin-left: -130px; */
+  z-index: 50;
 
   .notes-buttons {
     button {
@@ -43,7 +40,7 @@
       @include themed {
         background: t($btn-background) !important;
 
-        &:hover {
+        &:hover:not(:disabled) {
           background: t($btn-backgroundHover) !important;
         }
       }
@@ -65,14 +62,18 @@
 
     textarea {
       max-height: 65vh !important;
-      overflow-y: visible !important;
+      overflow-y: auto;
 
       @extend %basic;
 
       border: none;
       padding: 15px;
       border-radius: 12px;
-      width: 200px;
+      width: 220px;
+
+      @include themed {
+        color: t($color);
+      }
     }
   }
 
@@ -97,8 +98,12 @@ textarea {
   height: 50px;
   border-radius: 12px;
   flex-flow: row;
-  gap: 5px;
+  gap: 8px;
   user-select: none;
+
+  @include themed {
+    color: t($color);
+  }
 
   svg {
     font-size: 1.5rem;
@@ -116,10 +121,270 @@ textarea {
       }
 
       cursor: not-allowed;
+      opacity: 0.6;
     }
   }
 
   .tooltip {
     flex: 1 !important;
+  }
+}
+
+/* Full-screen / expanded two-pane modal */
+.notesExpandedBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.notesExpandedModal {
+  @extend %basic;
+
+  width: min(920px, 94vw);
+  height: min(620px, 84vh);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  gap: 16px;
+  overflow: hidden;
+
+  @include themed {
+    color: t($color);
+  }
+}
+
+.notesSidebar {
+  width: 240px;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+
+  @include themed {
+    background: t($modal-sidebar);
+  }
+}
+
+.notesSidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  .notesSidebarTitle {
+    font-weight: 600;
+    font-size: 1rem;
+    user-select: none;
+  }
+
+  .notesSidebarActions {
+    display: flex;
+    gap: 6px;
+
+    button {
+      @include basicIconButton(8px, 1.1rem, ui);
+
+      @include themed {
+        background: t($btn-background);
+        color: t($color);
+
+        &:hover {
+          background: t($btn-backgroundHover);
+        }
+      }
+
+      display: grid;
+      place-items: center;
+    }
+  }
+}
+
+.notesList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.notesListItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    @include themed {
+      background: t($btn-backgroundHover);
+    }
+  }
+
+  &.active {
+    @include themed {
+      background: t($btn-background);
+    }
+
+    font-weight: 600;
+  }
+
+  .notesListItemTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    font-size: 0.92rem;
+  }
+
+  .notesListItemControls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    opacity: 0.75;
+
+    button {
+      background: transparent;
+      border: none;
+      padding: 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+
+      @include themed {
+        color: t($color);
+
+        &:hover {
+          background: t($btn-backgroundHover);
+        }
+      }
+
+      &.is-pinned {
+        opacity: 1;
+      }
+    }
+  }
+
+  &:hover .notesListItemControls,
+  &.active .notesListItemControls,
+  &.pinned .notesListItemControls {
+    opacity: 1;
+  }
+}
+
+.notesEditorPane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+
+  textarea {
+    @extend %basic;
+
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-y: auto;
+
+    @include themed {
+      color: t($color);
+    }
+  }
+}
+
+.notesEditorToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  position: relative;
+  z-index: 20;
+
+  @extend %basic;
+
+  .notesActiveHeading {
+    font-weight: 600;
+    font-size: 1rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .notes-buttons {
+    button {
+      @include basicIconButton(8px, 1.15rem, ui);
+
+      @include themed {
+        background: t($btn-background) !important;
+        color: t($color);
+
+        &:hover:not(:disabled) {
+          background: t($btn-backgroundHover) !important;
+        }
+      }
+
+      display: grid;
+      place-items: center;
+    }
+  }
+}
+
+.notesMarkdownPreview {
+  @extend %basic;
+
+  flex: 1;
+  padding: 16px 20px;
+  border-radius: 12px;
+  overflow-y: auto;
+  text-align: left;
+  line-height: 1.6;
+
+  @include themed {
+    color: t($color);
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin-top: 0.6em;
+    margin-bottom: 0.35em;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.4em;
+  }
+
+  code {
+    padding: 2px 5px;
+    border-radius: 5px;
+    font-family: monospace;
+
+    @include themed {
+      background: t($modal-sidebar);
+    }
   }
 }
