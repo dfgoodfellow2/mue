@@ -16,6 +16,7 @@ import {
   MdVisibility,
   MdEdit,
 } from 'react-icons/md';
+import { RiUnpinLine } from 'react-icons/ri';
 import { useFloating, shift } from '@floating-ui/react-dom';
 import { toast } from 'react-toastify';
 import { Tooltip } from 'components/Elements';
@@ -69,9 +70,21 @@ const getFirstLineTitle = (content = '') => {
 
 const sortNotes = (notes = []) =>
   [...notes].sort((a, b) => {
-    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    const aPinned = Boolean(a.pinned);
+    const bPinned = Boolean(b.pinned);
+    if (aPinned !== bPinned) return aPinned ? -1 : 1;
     return (b.updatedAt || 0) - (a.updatedAt || 0);
   });
+
+const handleTogglePinNote = (noteId, e) => {
+  e?.stopPropagation();
+  const updated = latestNotesRef.current.map((note) =>
+    note.id === noteId
+      ? { ...note, pinned: !Boolean(note.pinned) } // keep updatedAt intact
+      : note
+  );
+  persistNotes(updated);
+};
 
 const getInitialNotes = () => {
   try {
@@ -472,7 +485,7 @@ const Notes = ({ notesRef, floatRef, position, xPosition, yPosition }) => {
                           title={note.pinned ? 'Unpin note' : 'Pin note to top'}
                           aria-label={note.pinned ? 'Unpin note' : 'Pin note to top'}
                         >
-                          <MdPushPin />
+                          {note.pinned ? <MdPushPin /> : <RiUnpinLine />}
                         </button>
                         <button
                           type="button"
