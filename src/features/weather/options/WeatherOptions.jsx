@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import { MdAutoAwesome } from 'react-icons/md';
+import { MdAutoAwesome, MdInfoOutline } from 'react-icons/md';
 import { Header, Row, Content, Action, PreferencesWrapper } from 'components/Layout/Settings';
 import { useLocalStorageState } from 'utils/useLocalStorageState';
 import { Radio, Dropdown, Checkbox } from 'components/Form/Settings';
 import variables from 'config/variables';
 import { formatReverseGeocodeEntry } from '../api/location';
+import { Tooltip } from 'components/Elements';
 
 const useWeatherSettings = () => {
   const [location, setLocation] = useLocalStorageState('location', '');
@@ -128,8 +129,38 @@ const WeatherOptions = () => {
         <div className="text-field-container">
           <div className="text-field">
             <div className="text-field-header">
-              <label className="text-field-label">
+              <label
+                className="text-field-label"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              >
                 {variables.getMessage(`${WEATHER_SECTION}.location`)}
+                <Tooltip
+                  title={
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        maxWidth: '220px',
+                        whiteSpace: 'normal',
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      {variables.getMessage(`${WEATHER_SECTION}.location_hint`)}
+                    </span>
+                  }
+                >
+                  <span
+                    className="weather-location-hint"
+                    aria-label={variables.getMessage(`${WEATHER_SECTION}.location_hint`)}
+                    style={{
+                      display: 'inline-flex',
+                      cursor: 'help',
+                      fontSize: '14px',
+                      lineHeight: 1,
+                    }}
+                  >
+                    <MdInfoOutline />
+                  </span>
+                </Tooltip>
               </label>
               <span className="text-field-reset" onClick={getAutoLocation}>
                 <MdAutoAwesome />

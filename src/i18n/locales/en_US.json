@@ -318,6 +318,7 @@
             "title": "Weather",
             "location": "Location",
             "auto": "Auto",
+            "location_hint": "Enter City, ST for US cities (e.g. Canton, NC) or City, Country (e.g. London, GB). If the wrong city appears, add the country code: Canton, NC, US.",
             "widget_type": "Widget Type",
             "temp_format": {
               "title": "Temperature format",
