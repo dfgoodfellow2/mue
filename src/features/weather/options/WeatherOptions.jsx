@@ -1,7 +1,9 @@
+import { MdInfoOutline } from 'react-icons/md';
 import { Header, Row, Content, Action, PreferencesWrapper } from 'components/Layout/Settings';
 import { useLocalStorageState } from 'utils/useLocalStorageState';
 import { Radio, Dropdown, Checkbox, LocationSearch } from 'components/Form/Settings';
 import { useT } from 'contexts';
+import { Tooltip } from 'components/Elements';
 
 const useWeatherSettings = () => {
   const [windSpeed, setWindSpeed] = useLocalStorageState('windspeed', 'true');
@@ -43,7 +45,39 @@ const WeatherOptions = () => {
       <Content title={t(`${WEATHER_SECTION}.location`)} />
       <Action>
         <LocationSearch
-          label={t(`${WEATHER_SECTION}.location`)}
+          label={
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              {t(`${WEATHER_SECTION}.location`)}
+              <Tooltip
+                title={
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      maxWidth: '220px',
+                      whiteSpace: 'normal',
+                      lineHeight: 1.35,
+                    }}
+                  >
+                    {t(`${WEATHER_SECTION}.location_hint`)}
+                  </span>
+                }
+                style={{ display: 'inline-flex' }}
+              >
+                <span
+                  className="weather-location-hint"
+                  aria-label={t(`${WEATHER_SECTION}.location_hint`)}
+                  style={{
+                    display: 'inline-flex',
+                    cursor: 'help',
+                    fontSize: '14px',
+                    lineHeight: 1,
+                  }}
+                >
+                  <MdInfoOutline />
+                </span>
+              </Tooltip>
+            </span>
+          }
           name="location"
           category="weather"
           placeholder="London"
